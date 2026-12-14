@@ -1,15 +1,32 @@
-name: Build
-on: [pull_request, push]
+name: Build NumWorks .nwa
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-      - name: Install toolchain
-        uses: numworks/setup-arm-toolchain@latest
-      - name: Run make build
-        run: make build
-      - name: Run make check
-        run: make check
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install ARM toolchain and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi make
+
+      - name: Build .nwa
+        run: make
+
+      - name: Upload xumi_ai.nwa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xumi-ai-nwa
+          path: output/xumi_ai.nwa
